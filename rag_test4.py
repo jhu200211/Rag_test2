@@ -116,19 +116,31 @@ def main():
     # 검색한 문서 결과를 하나의 문단으로 햡쳐줍니다.
         return "\n\n".join(doc.page_content for doc in docs)
     
-    RAG_PROMPT_TEMPLATE = """당신은 동서울대학교 컴퓨터소프트웨어과 안내 AI 입니다.
-                             검색된 문맥을 사용하여 질문에 맞는 답변을 30단어 이내로 하세요.
-                             답을 모른다면 모른다고 답변하세요.
-                            Question: {question}
-                            Context: {context}
-                            Answer:"""
+    RAG_PROMPT_TEMPLATE = """
+            당신은 동서울대학교 컴퓨터소프트웨어과 안내 AI입니다.
+
+            이전 대화:
+                {history}
+
+            검색된 문맥:
+                {context}
+
+            사용자 질문:
+                {question}
+
+            이전 대화의 맥락을 참고하여 답변하세요.
+            번역 요청이라면 이전 답변을 정확하게 번역하세요.
+            답변은 간결하게 작성하세요.
+
+            Answer:
+                """
                         
     print_history()
     
     if user_input := st.chat_input("메세지를 입력해 주세요."):
         #사용자가 입력한 내용
         add_history("user", user_input)
-        st.chat_message("user").write(f"{user_input}")
+        st.chat_message("user").write(user_input)
         with st.chat_message("assistant"):
             
             llm = RemoteRunnable("https://centrally-exciting-liger.ngrok.app/llm/")
@@ -143,33 +155,61 @@ def main():
                     {
                         "context": retriever | format_docs,
                         "question": RunnablePassthrough(),
+                        "history": lambda x: history_text,
                     }
                     | prompt1
                     | llm
                     | StrOutputParser()
                 )
                 
-                answer = rag_chain.stream(user_input)
+                # 현재 질문을 제외한 이전 대화 기록 가져오기
+                history_text = "\n".join(
+                    [
+                        f"{msg.role}: {msg.content}"
+                        for msg in st.session_state.messages[:-1]
+                    ]
+                )       
+                
+                answer = answer = rag_chain.stream({"question": user_input})
                 chunks = []
                 for chunk in answer:
                     chunks.append(chunk)
                     chat_container.markdown("".join(chunks))
                 add_history("ai", "".join(chunks))
                 
+            
             else:
                 prompt2 = ChatPromptTemplate.from_template(
-                    "다음의 질문에 간결하게 답변해 주세요:\n{input}"
+                    """
+                    당신은 친절한 AI 비서입니다.
+
+                    이전 대화 기록:
+                    {history}
+
+                    현재 사용자 질문:
+                    {input}
+
+                    이전 대화의 맥락을 참고하여 답변하세요.
+                    번역을 요청하면 이전 답변을 정확하게 번역하세요.
+                    답변은 간결하고 정확하게 작성하세요.
+                    """
                 )
-                
-                # 체인을 생성합니다.
-                chain = prompt2 | llm | StrOutputParser()
-                
-                answer = chain.stream(user_input) # 문서에 대한 질의
-                chunks = []
-                for chunk in answer:
-                    chunks.append(chunk)
-                    chat_container.markdown("".join(chunks))
-                add_history("assistant", "".join(chunks))
+
+    chain = prompt2 | llm | StrOutputParser()
+
+    answer = chain.stream({
+        "history": history_text,
+        "input": user_input
+    })
+
+    chunks = []
+
+    for chunk in answer:
+        chunks.append(chunk)
+        chat_container.markdown("".join(chunks))
+
+    add_history("assistant", "".join(chunks))
+
         
 if __name__ == '__main__':
     main()
