@@ -15,3 +15,4 @@ faiss-cpu==1.16.1
 pypdf==7.3.1
 pypdfium2==5.15.2
 langserve==0.3.3
+fastapi==0.125.0
