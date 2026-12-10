@@ -16,6 +16,3 @@ pypdf==7.3.1
 pypdfium2==5.15.2
 langserve==0.3.3
 fastapi==0.125.0
-uvicorn==0.23.2
-sse_starlette==1.8.2
-httpx==0.29.0
