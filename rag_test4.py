@@ -146,6 +146,14 @@ def main():
             llm = RemoteRunnable("https://centrally-exciting-liger.ngrok.app/llm/")
             chat_container = st.empty()
             
+            # 현재 질문을 제외한 이전 대화 기록 가져오기
+            history_text = "\n".join(
+                [
+                    f"{msg.role}: {msg.content}"
+                    for msg in st.session_state.messages[:-1]
+                ]
+            ) 
+            
             if st.session_state.processComplete==True:
                 prompt1 = ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
                 
@@ -161,14 +169,6 @@ def main():
                     | llm
                     | StrOutputParser()
                 )
-                
-                # 현재 질문을 제외한 이전 대화 기록 가져오기
-                history_text = "\n".join(
-                    [
-                        f"{msg.role}: {msg.content}"
-                        for msg in st.session_state.messages[:-1]
-                    ]
-                )       
                 
                 answer = answer = rag_chain.stream({"question": user_input})
                 chunks = []
