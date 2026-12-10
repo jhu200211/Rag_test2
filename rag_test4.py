@@ -195,20 +195,20 @@ def main():
                     """
                 )
 
-    chain = prompt2 | llm | StrOutputParser()
+                chain = prompt2 | llm | StrOutputParser()
 
-    answer = chain.stream({
-        "history": history_text,
-        "input": user_input
-    })
+                answer = chain.stream({
+                    "history": history_text,
+                    "input": user_input
+                })
 
-    chunks = []
+                chunks = []
 
-    for chunk in answer:
-        chunks.append(chunk)
-        chat_container.markdown("".join(chunks))
+                for chunk in answer:
+                    chunks.append(chunk)
+                    chat_container.markdown("".join(chunks))
 
-    add_history("assistant", "".join(chunks))
+                add_history("assistant", "".join(chunks))
 
         
 if __name__ == '__main__':
