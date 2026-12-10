@@ -131,7 +131,7 @@ def main():
         st.chat_message("user").write(f"{user_input}")
         with st.chat_message("assistant"):
             
-            llm = RemoteRunnable("https://centrally-exciting-liger.ngrok.app/llm/")
+            llm = RemoteRunnable("https://unimpeded-stark-subpanel.ngrok-free.dev/llm/")
             chat_container = st.empty()
             
             if st.session_state.processComplete==True:
