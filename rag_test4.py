@@ -143,7 +143,7 @@ def main():
         st.chat_message("user").write(user_input)
         with st.chat_message("assistant"):
             
-            llm = RemoteRunnable("https://centrally-exciting-liger.ngrok.app/llm/")
+            llm = RemoteRunnable("https://unimpeded-stark-subpanel.ngrok-free.dev/llm/")
             chat_container = st.empty()
             
             # 현재 질문을 제외한 이전 대화 기록 가져오기
