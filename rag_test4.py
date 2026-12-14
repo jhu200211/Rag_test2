@@ -175,7 +175,7 @@ def main():
                 for chunk in answer:
                     chunks.append(chunk)
                     chat_container.markdown("".join(chunks))
-                add_history("ai", "".join(chunks))
+                add_history("assistant", "".join(chunks))
                 
             
             else:
@@ -189,10 +189,7 @@ def main():
                     현재 사용자 질문:
                     {input}
 
-                    이전 대화의 맥락을 참고하여 답변하세요.
-                    번역을 요청하면 이전 답변을 정확하게 번역하세요.
-                    답변은 간결하고 정확하게 작성하세요.
-                    """
+                    답변:"""
                 )
 
                 chain = prompt2 | llm | StrOutputParser()
