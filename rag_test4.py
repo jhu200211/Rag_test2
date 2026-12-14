@@ -180,9 +180,8 @@ def main():
             
             else:
                 prompt2 = ChatPromptTemplate.from_template(
-                    "아래 참고 정보만을 바탕으로 사실대로 정확히 답변하세요. 숫자를 임의로 바꾸지 마세요.\n\n"
-                    "참고 정보: {context}\n"
-                    "질문: {question}"
+                    "이전 대화 기록: {history}\n"
+                    "사용자 질문: {input}"
                 )
 
                 chain = prompt2 | llm | StrOutputParser()
