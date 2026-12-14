@@ -180,16 +180,7 @@ def main():
             
             else:
                 prompt2 = ChatPromptTemplate.from_template(
-                    """
-                    당신은 친절한 AI 비서입니다.
-
-                    이전 대화 기록:
-                    {history}
-
-                    현재 사용자 질문:
-                    {input}
-
-                    답변:"""
+                    "다음의 질문에 간결하게 답변해주세요:\n{input}
                 )
 
                 chain = prompt2 | llm | StrOutputParser()
