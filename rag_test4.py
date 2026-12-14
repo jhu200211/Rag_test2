@@ -180,7 +180,7 @@ def main():
             
             else:
                 prompt2 = ChatPromptTemplate.from_template(
-                    "다음의 질문에 간결하게 답변해주세요:\n{input}
+                    "다음의 질문에 간결하게 답변해주세요:\n{input}"
                 )
 
                 chain = prompt2 | llm | StrOutputParser()
