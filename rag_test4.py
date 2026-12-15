@@ -153,7 +153,7 @@ def main():
                     | StrOutputParser()
                 )
                 
-                answer = answer = rag_chain.stream({"question": user_input})
+                answer = rag_chain.stream({"question": user_input})
                 chunks = []
                 for chunk in answer:
                     chunks.append(chunk)
