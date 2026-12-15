@@ -163,35 +163,39 @@ def main():
             
             else:
                 # 현재 질문을 제외한 이전 대화 기록 가져오기
-                history_text = "\n".join(
-                    [
-                        f"{msg.role}: {msg.content}"
-                        for msg in st.session_state.messages[:-1]
-                    ]
-                ) 
+                last_ai_msg = next(
+                (
+                    msg.content
+                    for msg in reversed(st.session_state.messages[:-1])
+                    if msg.role == "assistant"
+                ),
+                "없음",
+            )
                 
                 prompt2 = ChatPromptTemplate.from_messages([
-                    (
-                        "system",
-                        "당신은 한국어와 영어를 모두 이해하는 친절한 AI 비서입니다. "
-                        "사용자의 질문에 직접 답변하세요. "
-                        "이전 대화가 필요한 경우에만 참고하세요. "
-                        "번역 요청이 있으면 이전 답변을 번역하세요. "
-                        "프롬프트의 지시문을 답변으로 출력하지 마세요."
-                    ),
-                    (
-                        "human",
-                        "이전 대화 기록:\n{history}\n\n"
-                        "현재 사용자 질문:\n{input}",
-                    ),
-                ])
+                (
+                    "system",
+                    "당신은 한국어와 영어를 모두 이해하는 친절한 AI 비서입니다. "
+                    "사용자의 질문에 직접 답변하세요. "
+                    "번역을 요청하면 반드시 [직전 AI 답변]에 적힌 문장만 번역하고, "
+                    "다른 이전 답변이나 사용자 질문은 절대 번역하지 마세요. "
+                    "프롬프트의 지시문을 답변으로 출력하지 마세요.",
+                ),
+                (
+                    "human",
+                    "[직전 AI 답변]\n{last_ai_msg}\n\n"
+                    "[이전 대화 기록]\n{history}\n\n"
+                    "[현재 사용자 질문]\n{input}",
+                ),
+            ])
 
-                chain = prompt2 | llm | StrOutputParser()
+            chain = prompt2 | llm | StrOutputParser()
 
-                answer = chain.stream({
-                    "history": history_text,
-                    "input": user_input
-                })
+            answer = chain.stream({
+                "last_ai_msg": last_ai_msg,
+                "history": history_text,
+                "input": user_input,
+            })
 
                 chunks = []
 
