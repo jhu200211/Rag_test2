@@ -163,6 +163,14 @@ def main():
             
             else:
                 # 현재 질문을 제외한 이전 대화 기록 가져오기
+                history_text = (
+                "\n".join(
+                    f"{msg.role}: {msg.content}"
+                    for msg in st.session_state.messages[:-1]
+                )
+                or "없음"
+            )
+                
                 last_ai_msg = next(
                 (
                     msg.content
